@@ -1,0 +1,34 @@
+# Python environments & cache
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables & secrets
+.env
+.env.*
+*.key
+
+# Compiled binaries & temporary files
+*.exe
+*.out
+*.o
+*.obj
+*.bin
+tmp/
+temp/
+*.tmp
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

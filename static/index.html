@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP Stress-Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.4); }
+  </style>
+</head>
+<body class="bg-[#fafafa] text-[#171717] dark:bg-[#0a0a0a] dark:text-[#ededed] transition-colors duration-150">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-12 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-md">
+      <div class="max-w-[1600px] mx-auto h-full px-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-6 h-6 rounded-md bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center text-xs font-bold tracking-tight">
+            CP
+          </div>
+          <span class="font-semibold text-sm tracking-tight">CP Stress-Tester</span>
+          <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400">
+            Local
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-load-sample"
+            type="button"
+            class="h-7 px-2.5 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            title="Nạp ví dụ mẫu (có lỗi WA để kiểm thử nhanh)"
+          >
+            Nạp mẫu
+          </button>
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="h-7 w-7 inline-flex items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            title="Chuyển Dark / Light mode"
+            aria-label="Toggle theme"
+          >
+            <!-- Sun (shown in dark mode) -->
+            <svg id="icon-sun" class="w-3.5 h-3.5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <!-- Moon (shown in light mode) -->
+            <svg id="icon-moon" class="w-3.5 h-3.5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 flex flex-col gap-3">
+      <!-- ZONE 1: Dual Code Editors -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Left: Brute Force -->
+        <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
+          <div class="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/50">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500"></span>
+              <span class="text-xs font-semibold tracking-tight">Code Brute Force</span>
+              <span id="badge-brute-lang" class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono">
+                C++
+              </span>
+            </div>
+            <select
+              id="select-brute-lang"
+              aria-label="Ngôn ngữ Brute Force"
+              class="h-7 px-2 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+            >
+              <option value="auto">Tự động</option>
+              <option value="cpp">C++20</option>
+              <option value="python">Python 3</option>
+            </select>
+          </div>
+          <div id="editor-brute" class="w-full h-[330px]"></div>
+        </div>
+
+        <!-- Right: Solution -->
+        <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
+          <div class="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/50">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span class="text-xs font-semibold tracking-tight">Code Solution</span>
+              <span id="badge-sol-lang" class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono">
+                C++
+              </span>
+            </div>
+            <select
+              id="select-sol-lang"
+              aria-label="Ngôn ngữ Solution"
+              class="h-7 px-2 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+            >
+              <option value="auto">Tự động</option>
+              <option value="cpp">C++20</option>
+              <option value="python">Python 3</option>
+            </select>
+          </div>
+          <div id="editor-solution" class="w-full h-[330px]"></div>
+        </div>
+      </section>
+
+      <!-- ZONE 2: Middle Control Bar -->
+      <section class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] p-3.5 flex flex-col gap-3">
+        <!-- Row 1: General settings + Mode Switch + Run CTA -->
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="w-32">
+            <label for="input-num-tests" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Số lượng testcase
+            </label>
+            <input
+              id="input-num-tests"
+              type="number"
+              min="1"
+              max="2000"
+              value="50"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="w-36">
+            <label for="input-time-limit" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Time Limit (ms)
+            </label>
+            <input
+              id="input-time-limit"
+              type="number"
+              min="50"
+              max="30000"
+              step="50"
+              value="1000"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="flex-1 min-w-[240px]">
+            <label for="input-problem-desc" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Giới hạn đề bài / Mô tả Input
+            </label>
+            <input
+              id="input-problem-desc"
+              type="text"
+              placeholder="VD: Dòng 1 chứa N (1 <= N <= 100), dòng 2 chứa N số nguyên ai (-10^9 <= ai <= 10^9)..."
+              class="w-full h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <!-- Generator Mode Segmented Control -->
+          <div>
+            <span class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Chế độ sinh test
+            </span>
+            <div class="h-8 p-0.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 inline-flex items-center">
+              <button
+                id="tab-mode-rule"
+                type="button"
+                class="h-7 px-3 text-xs font-medium rounded transition-colors bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
+              >
+                Rule-based
+              </button>
+              <button
+                id="tab-mode-ai"
+                type="button"
+                class="h-7 px-3 text-xs font-medium rounded transition-colors text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+              >
+                AI Generator
+              </button>
+            </div>
+          </div>
+
+          <!-- Run / Stop Buttons -->
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-run"
+              type="button"
+              class="h-8 px-4 rounded-md text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1.5"
+            >
+              <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+              <span id="btn-run-label">Chạy Stress Test</span>
+            </button>
+            <button
+              id="btn-stop"
+              type="button"
+              class="hidden h-8 px-3 rounded-md text-xs font-medium border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
+            >
+              Dừng
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2A: Rule-based Panel -->
+        <div id="panel-rule" class="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-3">
+          <div class="w-44">
+            <label for="select-data-type" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Kiểu dữ liệu
+            </label>
+            <select
+              id="select-data-type"
+              class="w-full h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            >
+              <option value="array">Mảng 1 chiều</option>
+              <option value="matrix">Ma trận 2D</option>
+              <option value="string">Chuỗi ký tự</option>
+              <option value="tree">Cây (Tree)</option>
+              <option value="graph">Đồ thị (Graph)</option>
+            </select>
+          </div>
+
+          <div class="w-28">
+            <label for="input-n-min" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              N_min
+            </label>
+            <input
+              id="input-n-min"
+              type="number"
+              value="1"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="w-28">
+            <label for="input-n-max" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              N_max
+            </label>
+            <input
+              id="input-n-max"
+              type="number"
+              value="20"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="w-28">
+            <label for="input-val-min" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Val_min
+            </label>
+            <input
+              id="input-val-min"
+              type="number"
+              value="-100"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="w-28">
+            <label for="input-val-max" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+              Val_max
+            </label>
+            <input
+              id="input-val-max"
+              type="number"
+              value="100"
+              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+          </div>
+
+          <div class="flex-1 min-w-[200px] h-8 flex items-center">
+            <span id="rule-format-hint" class="text-[11px] text-neutral-500 dark:text-neutral-400 mono truncate">
+              Format: dòng 1 là N, dòng 2 là N số nguyên
+            </span>
+          </div>
+        </div>
+
+        <!-- Row 2B: AI Generator Panel -->
+        <div id="panel-ai" class="hidden pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[260px] max-w-md">
+              <label for="input-api-key" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+                Gemini API Key <span class="text-neutral-400 dark:text-neutral-500">(chỉ lưu tại localStorage trình duyệt)</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  id="input-api-key"
+                  type="password"
+                  placeholder="AIza..."
+                  autocomplete="off"
+                  class="w-full h-8 pl-2.5 pr-14 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+                />
+                <button
+                  id="btn-toggle-key"
+                  type="button"
+                  class="absolute right-1.5 h-5 px-1.5 text-[10px] font-medium rounded text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                >
+                  Hiện
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="btn-gen-ai-script"
+              type="button"
+              class="h-8 px-3 rounded-md text-xs font-medium border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            >
+              Sinh trước script Python
+            </button>
+
+            <button
+              id="btn-toggle-ai-preview"
+              type="button"
+              class="hidden h-8 px-3 rounded-md text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:underline"
+            >
+              Xem / Sửa script
+            </button>
+          </div>
+
+          <div id="ai-script-box" class="hidden">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                Script Python sinh test (có thể chỉnh sửa trước khi chạy)
+              </span>
+              <button id="btn-clear-ai-script" type="button" class="text-[11px] text-neutral-500 hover:text-rose-500">
+                Xoá script để AI sinh lại
+              </button>
+            </div>
+            <textarea
+              id="textarea-ai-script"
+              rows="5"
+              class="w-full p-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              placeholder="# Script Python sẽ tự động được sinh khi chạy..."
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONE 3: Stats & Testcase Table -->
+      <section class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
+        <!-- Stats Bar -->
+        <div class="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3 bg-neutral-50/50 dark:bg-neutral-900/30">
+          <div class="flex flex-wrap items-center gap-6">
+            <div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Passed / Total</div>
+              <div id="stat-passed" class="text-base font-semibold mono tracking-tight">0 / 0</div>
+            </div>
+            <div class="h-7 w-px bg-neutral-200 dark:bg-neutral-800"></div>
+            <div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Failed</div>
+              <div id="stat-failed" class="text-base font-semibold mono tracking-tight text-neutral-500">0</div>
+            </div>
+            <div class="h-7 w-px bg-neutral-200 dark:bg-neutral-800"></div>
+            <div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Max Time</div>
+              <div id="stat-max-time" class="text-base font-semibold mono tracking-tight">0 ms</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="run-status-text" class="text-xs text-neutral-500 dark:text-neutral-400"></span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none">
+              <input id="chk-only-failed" type="checkbox" class="rounded border-neutral-300 dark:border-neutral-700 accent-neutral-900 dark:accent-white" />
+              Chỉ hiện test lỗi
+            </label>
+          </div>
+        </div>
+
+        <!-- Compile / Generator Error Banner -->
+        <div id="error-banner" class="hidden m-3 p-3.5 rounded-md border border-rose-300 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-rose-600 text-white mono">CE</span>
+              <span id="error-banner-title" class="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                Compile Error
+              </span>
+            </div>
+          </div>
+          <pre id="error-banner-body" class="text-xs mono text-rose-800 dark:text-rose-200 whitespace-pre-wrap break-words max-h-56 overflow-y-auto"></pre>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10 bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-4 w-24">Test #</th>
+                <th class="py-2.5 px-4 w-28">Trạng thái</th>
+                <th class="py-2.5 px-4 w-36">Thời gian chạy</th>
+                <th class="py-2.5 px-4">Chi tiết lỗi</th>
+                <th class="py-2.5 px-4 w-48 text-right">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs">
+              <tr>
+                <td colspan="5" class="py-10 text-center text-neutral-400 dark:text-neutral-500">
+                  Chưa có kết quả. Nhập code Brute Force &amp; Solution rồi bấm <strong>Chạy Stress Test</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3-Column Comparison Modal -->
+  <div id="diff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="w-full max-w-6xl max-h-[88vh] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-test-title" class="text-sm font-semibold">Test #1</span>
+          <span id="modal-status-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded mono">WA</span>
+          <span id="modal-time-badge" class="text-xs text-neutral-500 dark:text-neutral-400 mono">0 ms</span>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          class="h-7 px-2.5 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+        >
+          Đóng (Esc)
+        </button>
+      </div>
+
+      <div id="modal-error-line" class="hidden px-4 py-2 text-xs text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/20 border-b border-neutral-200 dark:border-neutral-800 mono"></div>
+
+      <!-- 3-Column Diff Body -->
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800 overflow-hidden">
+        <!-- Col 1: Input -->
+        <div class="flex flex-col min-h-[260px] max-h-[65vh]">
+          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold">Input gây lỗi</span>
+            <button data-copy-target="modal-input" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+              Copy
+            </button>
+          </div>
+          <pre id="modal-input" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+        </div>
+
+        <!-- Col 2: Expected -->
+        <div class="flex flex-col min-h-[260px] max-h-[65vh]">
+          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Expected (Brute Force)</span>
+            <button data-copy-target="modal-expected" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+              Copy
+            </button>
+          </div>
+          <pre id="modal-expected" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+        </div>
+
+        <!-- Col 3: Actual -->
+        <div class="flex flex-col min-h-[260px] max-h-[65vh]">
+          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Actual (Solution)</span>
+            <button data-copy-target="modal-actual" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+              Copy
+            </button>
+          </div>
+          <pre id="modal-actual" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script>
+    (() => {
+      const SAMPLE_BRUTE = `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    if (!(cin >> n)) return 0;
+    long long ans = 0;
+    for (int i = 0; i < n; ++i) {
+        long long x;
+        cin >> x;
+        ans += x;
+    }
+    cout << ans << "\\n";
+    return 0;
+}`;
+
+      const SAMPLE_SOLUTION = `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    if (!(cin >> n)) return 0;
+    int ans = 0; // Cố tình dùng int hoặc bỏ sót phần tử khi n > 10 để demo WA
+    for (int i = 0; i < n; ++i) {
+        long long x;
+        cin >> x;
+        if (i < 12) ans += (int)x;
+    }
+    cout << ans << "\\n";
+    return 0;
+}`;
+
+      const FORMAT_HINTS = {
+        array: 'Format: dòng 1 là N, dòng 2 là N số nguyên',
+        matrix: 'Format: dòng 1 là N M, theo sau bởi N dòng mỗi dòng M số',
+        string: 'Format: dòng 1 là độ dài N, dòng 2 là chuỗi ký tự a-z',
+        tree: 'Format: dòng 1 là N, theo sau bởi N-1 cạnh u v',
+        graph: 'Format: dòng 1 là N M, theo sau bởi M cạnh u v',
+      };
+
+      const STATUS_STYLES = {
+        AC: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900',
+        WA: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900',
+        TLE: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-900',
+        RTE: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-900',
+      };
+
+      const state = {
+        theme: localStorage.getItem('cp_theme') || 'dark',
+        generatorMode: 'rule',
+        bruteEditor: null,
+        solEditor: null,
+        results: [],
+        passed: 0,
+        failed: 0,
+        total: 0,
+        maxTime: 0,
+        abortController: null,
+        isRunning: false,
+      };
+
+      // DOM elements
+      const htmlEl = document.documentElement;
+      const selectBruteLang = document.getElementById('select-brute-lang');
+      const selectSolLang = document.getElementById('select-sol-lang');
+      const badgeBruteLang = document.getElementById('badge-brute-lang');
+      const badgeSolLang = document.getElementById('badge-sol-lang');
+
+      const tabModeRule = document.getElementById('tab-mode-rule');
+      const tabModeAi = document.getElementById('tab-mode-ai');
+      const panelRule = document.getElementById('panel-rule');
+      const panelAi = document.getElementById('panel-ai');
+
+      const inputNumTests = document.getElementById('input-num-tests');
+      const inputTimeLimit = document.getElementById('input-time-limit');
+      const inputProblemDesc = document.getElementById('input-problem-desc');
+      const selectDataType = document.getElementById('select-data-type');
+      const inputNMin = document.getElementById('input-n-min');
+      const inputNMax = document.getElementById('input-n-max');
+      const inputValMin = document.getElementById('input-val-min');
+      const inputValMax = document.getElementById('input-val-max');
+      const ruleFormatHint = document.getElementById('rule-format-hint');
+
+      const inputApiKey = document.getElementById('input-api-key');
+      const btnToggleKey = document.getElementById('btn-toggle-key');
+      const btnGenAiScript = document.getElementById('btn-gen-ai-script');
+      const btnToggleAiPreview = document.getElementById('btn-toggle-ai-preview');
+      const btnClearAiScript = document.getElementById('btn-clear-ai-script');
+      const aiScriptBox = document.getElementById('ai-script-box');
+      const textareaAiScript = document.getElementById('textarea-ai-script');
+
+      const btnRun = document.getElementById('btn-run');
+      const btnRunLabel = document.getElementById('btn-run-label');
+      const btnStop = document.getElementById('btn-stop');
+      const btnLoadSample = document.getElementById('btn-load-sample');
+      const btnThemeToggle = document.getElementById('btn-theme-toggle');
+
+      const statPassed = document.getElementById('stat-passed');
+      const statFailed = document.getElementById('stat-failed');
+      const statMaxTime = document.getElementById('stat-max-time');
+      const runStatusText = document.getElementById('run-status-text');
+      const chkOnlyFailed = document.getElementById('chk-only-failed');
+
+      const errorBanner = document.getElementById('error-banner');
+      const errorBannerTitle = document.getElementById('error-banner-title');
+      const errorBannerBody = document.getElementById('error-banner-body');
+      const resultsTbody = document.getElementById('results-tbody');
+
+      const diffModal = document.getElementById('diff-modal');
+      const modalTestTitle = document.getElementById('modal-test-title');
+      const modalStatusBadge = document.getElementById('modal-status-badge');
+      const modalTimeBadge = document.getElementById('modal-time-badge');
+      const modalErrorLine = document.getElementById('modal-error-line');
+      const modalInput = document.getElementById('modal-input');
+      const modalExpected = document.getElementById('modal-expected');
+      const modalActual = document.getElementById('modal-actual');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+
+      // Theme handling
+      function applyTheme(theme) {
+        state.theme = theme;
+        localStorage.setItem('cp_theme', theme);
+        if (theme === 'dark') {
+          htmlEl.classList.add('dark');
+        } else {
+          htmlEl.classList.remove('dark');
+        }
+        if (window.monaco) {
+          monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'vs');
+        }
+      }
+      applyTheme(state.theme);
+
+      btnThemeToggle.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Language detection mirroring backend heuristics
+      function detectLanguageClient(code) {
+        const cppPats = [
+          /^\s*#\s*include\b/gm,
+          /\busing\s+namespace\s+std\b/g,
+          /\bstd::/g,
+          /\bint\s+main\s*\(/g,
+          /\b(?:cin|cout|cerr)\s*(?:>>|<<)/g,
+          /\b(?:scanf|printf)\s*\(/g,
+          /\bbits\/stdc\+\+\.h\b/g,
+          /\b(?:vector|map|set|unordered_map|pair|long\s+long)\b/g,
+        ];
+        const pyPats = [
+          /^\s*def\s+\w+\s*\(/gm,
+          /^\s*import\s+\w+/gm,
+          /^\s*from\s+\w+\s+import\b/gm,
+          /\bprint\s*\(/g,
+          /\binput\s*\(/g,
+          /^\s*elif\b/gm,
+          /\bif\s+__name__\s*==\s*['"]__main__['"]/g,
+          /\bsys\.stdin\b/g,
+        ];
+        const cppScore = cppPats.reduce((acc, p) => acc + ((code.match(p) || []).length), 0);
+        const pyScore = pyPats.reduce((acc, p) => acc + ((code.match(p) || []).length), 0);
+        if (cppScore > pyScore) return 'cpp';
+        if (pyScore > cppScore) return 'python';
+        if (code.includes('{') && code.includes('}') && code.includes(';')) return 'cpp';
+        return 'python';
+      }
+
+      function syncEditorLanguage(editor, selectEl, badgeEl) {
+        if (!editor) return;
+        const code = editor.getValue();
+        const choice = selectEl.value;
+        const resolved = choice === 'auto' ? detectLanguageClient(code) : choice;
+        badgeEl.textContent = resolved === 'cpp' ? 'C++' : 'Python';
+        if (window.monaco) {
+          const model = editor.getModel();
+          if (model) {
+            monaco.editor.setModelLanguage(model, resolved === 'cpp' ? 'cpp' : 'python');
+          }
+        }
+      }
+
+      // Restore persisted API key & codes
+      const savedApiKey = localStorage.getItem('cp_gemini_api_key') || '';
+      inputApiKey.value = savedApiKey;
+      inputApiKey.addEventListener('input', () => {
+        localStorage.setItem('cp_gemini_api_key', inputApiKey.value);
+      });
+
+      btnToggleKey.addEventListener('click', () => {
+        const isPwd = inputApiKey.type === 'password';
+        inputApiKey.type = isPwd ? 'text' : 'password';
+        btnToggleKey.textContent = isPwd ? 'Ẩn' : 'Hiện';
+      });
+
+      // Mode switching
+      function setGeneratorMode(mode) {
+        state.generatorMode = mode;
+        const activeClasses = ['bg-white', 'dark:bg-neutral-800', 'text-neutral-900', 'dark:text-white', 'shadow-sm'];
+        const inactiveClasses = ['text-neutral-500', 'dark:text-neutral-400', 'hover:text-neutral-900', 'dark:hover:text-white'];
+        if (mode === 'rule') {
+          tabModeRule.classList.add(...activeClasses);
+          tabModeRule.classList.remove(...inactiveClasses);
+          tabModeAi.classList.remove(...activeClasses);
+          tabModeAi.classList.add(...inactiveClasses);
+          panelRule.classList.remove('hidden');
+          panelAi.classList.add('hidden');
+        } else {
+          tabModeAi.classList.add(...activeClasses);
+          tabModeAi.classList.remove(...inactiveClasses);
+          tabModeRule.classList.remove(...activeClasses);
+          tabModeRule.classList.add(...inactiveClasses);
+          panelAi.classList.remove('hidden');
+          panelRule.classList.add('hidden');
+        }
+      }
+
+      tabModeRule.addEventListener('click', () => setGeneratorMode('rule'));
+      tabModeAi.addEventListener('click', () => setGeneratorMode('ai'));
+
+      selectDataType.addEventListener('change', () => {
+        ruleFormatHint.textContent = FORMAT_HINTS[selectDataType.value] || '';
+      });
+
+      btnToggleAiPreview.addEventListener('click', () => {
+        aiScriptBox.classList.toggle('hidden');
+      });
+
+      btnClearAiScript.addEventListener('click', () => {
+        textareaAiScript.value = '';
+        aiScriptBox.classList.add('hidden');
+        btnToggleAiPreview.classList.add('hidden');
+      });
+
+      btnGenAiScript.addEventListener('click', async () => {
+        const apiKey = inputApiKey.value.trim();
+        const desc = inputProblemDesc.value.trim();
+        if (!apiKey) {
+          showErrorBanner('Thiếu API Key', 'Vui lòng nhập Gemini API Key.');
+          return;
+        }
+        if (!desc) {
+          showErrorBanner('Thiếu mô tả đề bài', 'Vui lòng nhập Giới hạn đề bài / Mô tả Input.');
+          return;
+        }
+        hideErrorBanner();
+        btnGenAiScript.disabled = true;
+        btnGenAiScript.textContent = 'Đang gọi Gemini...';
+        try {
+          const resp = await fetch('/api/generate-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              api_key: apiKey,
+              problem_description: desc,
+              n_min: Number(inputNMin.value || 1),
+              n_max: Number(inputNMax.value || 20),
+              val_min: Number(inputValMin.value || -100),
+              val_max: Number(inputValMax.value || 100),
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data.detail || 'Không thể sinh script.');
+          }
+          textareaAiScript.value = data.script;
+          btnToggleAiPreview.classList.remove('hidden');
+          aiScriptBox.classList.remove('hidden');
+        } catch (err) {
+          showErrorBanner('AI Generator Error', err.message);
+        } finally {
+          btnGenAiScript.disabled = false;
+          btnGenAiScript.textContent = 'Sinh trước script Python';
+        }
+      });
+
+      // Initialize Monaco Editors
+      require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs' } });
+      require(['vs/editor/editor.main'], () => {
+        const initialBrute = localStorage.getItem('cp_brute_code') || SAMPLE_BRUTE;
+        const initialSol = localStorage.getItem('cp_sol_code') || SAMPLE_SOLUTION;
+
+        const commonOpts = {
+          theme: state.theme === 'dark' ? 'vs-dark' : 'vs',
+          automaticLayout: true,
+          minimap: { enabled: false },
+          fontSize: 13,
+          fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+          scrollBeyondLastLine: false,
+          padding: { top: 10, bottom: 10 },
+          lineNumbersMinChars: 3,
+          renderLineHighlight: 'line',
+          tabSize: 4,
+        };
+
+        state.bruteEditor = monaco.editor.create(document.getElementById('editor-brute'), {
+          ...commonOpts,
+          value: initialBrute,
+          language: detectLanguageClient(initialBrute),
+        });
+
+        state.solEditor = monaco.editor.create(document.getElementById('editor-solution'), {
+          ...commonOpts,
+          value: initialSol,
+          language: detectLanguageClient(initialSol),
+        });
+
+        syncEditorLanguage(state.bruteEditor, selectBruteLang, badgeBruteLang);
+        syncEditorLanguage(state.solEditor, selectSolLang, badgeSolLang);
+
+        state.bruteEditor.onDidChangeModelContent(() => {
+          localStorage.setItem('cp_brute_code', state.bruteEditor.getValue());
+          syncEditorLanguage(state.bruteEditor, selectBruteLang, badgeBruteLang);
+        });
+
+        state.solEditor.onDidChangeModelContent(() => {
+          localStorage.setItem('cp_sol_code', state.solEditor.getValue());
+          syncEditorLanguage(state.solEditor, selectSolLang, badgeSolLang);
+        });
+
+        selectBruteLang.addEventListener('change', () => {
+          syncEditorLanguage(state.bruteEditor, selectBruteLang, badgeBruteLang);
+        });
+        selectSolLang.addEventListener('change', () => {
+          syncEditorLanguage(state.solEditor, selectSolLang, badgeSolLang);
+        });
+      });
+
+      btnLoadSample.addEventListener('click', () => {
+        if (state.bruteEditor && state.solEditor) {
+          state.bruteEditor.setValue(SAMPLE_BRUTE);
+          state.solEditor.setValue(SAMPLE_SOLUTION);
+          selectBruteLang.value = 'auto';
+          selectSolLang.value = 'auto';
+          syncEditorLanguage(state.bruteEditor, selectBruteLang, badgeBruteLang);
+          syncEditorLanguage(state.solEditor, selectSolLang, badgeSolLang);
+        }
+      });
+
+      // UI helpers for stats, banners, table
+      function showErrorBanner(title, body) {
+        errorBannerTitle.textContent = title;
+        errorBannerBody.textContent = body;
+        errorBanner.classList.remove('hidden');
+      }
+
+      function hideErrorBanner() {
+        errorBanner.classList.add('hidden');
+        errorBannerBody.textContent = '';
+      }
+
+      function updateStats() {
+        statPassed.textContent = `${state.passed} / ${state.total}`;
+        statFailed.textContent = String(state.failed);
+        statFailed.className = state.failed > 0
+          ? 'text-base font-semibold mono tracking-tight text-rose-600 dark:text-rose-400'
+          : 'text-base font-semibold mono tracking-tight text-neutral-500';
+        statMaxTime.textContent = `${state.maxTime} ms`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderResultsTable() {
+        const onlyFailed = chkOnlyFailed.checked;
+        const rows = onlyFailed
+          ? state.results.filter((r) => r.status !== 'AC')
+          : state.results;
+
+        if (rows.length === 0) {
+          const msg = state.results.length === 0
+            ? 'Đang chờ kết quả...'
+            : 'Không có testcase lỗi nào.';
+          resultsTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-neutral-400 dark:text-neutral-500">${msg}</td></tr>`;
+          return;
+        }
+
+        resultsTbody.innerHTML = rows.map((r) => {
+          const badgeClass = STATUS_STYLES[r.status] || STATUS_STYLES.RTE;
+          const isFailed = r.status !== 'AC';
+          const rowHover = isFailed
+            ? 'cursor-pointer hover:bg-rose-50/40 dark:hover:bg-rose-950/20'
+            : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/40';
+          const actionBtn = isFailed
+            ? `<button type="button" data-test-id="${r.test_id}" class="btn-inspect h-6 px-2.5 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Xem &amp; Copy Input lỗi</button>`
+            : '<span class="text-neutral-400 dark:text-neutral-600">—</span>';
+
+          return `
+            <tr class="${rowHover} transition-colors" ${isFailed ? `data-row-test-id="${r.test_id}"` : ''}>
+              <td class="py-2 px-4 mono font-medium">#${r.test_id}</td>
+              <td class="py-2 px-4">
+                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded border mono ${badgeClass}">
+                  ${escapeHtml(r.status)}
+                </span>
+              </td>
+              <td class="py-2 px-4 mono text-neutral-600 dark:text-neutral-300">${r.time_ms} ms</td>
+              <td class="py-2 px-4 text-neutral-600 dark:text-neutral-300 max-w-md truncate" title="${escapeHtml(r.error_detail || '')}">
+                ${r.error_detail ? escapeHtml(r.error_detail) : '<span class="text-neutral-400 dark:text-neutral-600">—</span>'}
+              </td>
+              <td class="py-2 px-4 text-right">${actionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      chkOnlyFailed.addEventListener('change', renderResultsTable);
+
+      // Modal inspection
+      function openDiffModal(testId) {
+        const item = state.results.find((r) => r.test_id === Number(testId));
+        if (!item) return;
+
+        modalTestTitle.textContent = `Test #${item.test_id}`;
+        modalStatusBadge.textContent = item.status;
+        modalStatusBadge.className = `px-2 py-0.5 text-[11px] font-semibold rounded border mono ${STATUS_STYLES[item.status] || STATUS_STYLES.RTE}`;
+        modalTimeBadge.textContent = `${item.time_ms} ms`;
+
+        if (item.error_detail) {
+          modalErrorLine.textContent = item.error_detail;
+          modalErrorLine.classList.remove('hidden');
+        } else {
+          modalErrorLine.classList.add('hidden');
+        }
+
+        modalInput.textContent = item.input ?? '';
+        modalExpected.textContent = item.expected ?? '';
+        modalActual.textContent = item.actual ?? '';
+        diffModal.classList.remove('hidden');
+      }
+
+      function closeDiffModal() {
+        diffModal.classList.add('hidden');
+      }
+
+      resultsTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-inspect');
+        if (btn) {
+          e.stopPropagation();
+          openDiffModal(btn.dataset.testId);
+          return;
+        }
+        const row = e.target.closest('tr[data-row-test-id]');
+        if (row) {
+          openDiffModal(row.dataset.rowTestId);
+        }
+      });
+
+      btnCloseModal.addEventListener('click', closeDiffModal);
+      diffModal.addEventListener('click', (e) => {
+        if (e.target === diffModal) closeDiffModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !diffModal.classList.contains('hidden')) {
+          closeDiffModal();
+        }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.copyTarget;
+          const text = document.getElementById(targetId)?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = 'Đã copy';
+            setTimeout(() => { btn.textContent = orig; }, 1200);
+          } catch {
+            btn.textContent = 'Lỗi copy';
+          }
+        });
+      });
+
+      // Run Stress Test (Streaming NDJSON)
+      function setRunningState(running) {
+        state.isRunning = running;
+        btnRun.disabled = running;
+        btnRunLabel.textContent = running ? 'Đang chạy...' : 'Chạy Stress Test';
+        btnStop.classList.toggle('hidden', !running);
+      }
+
+      btnStop.addEventListener('click', () => {
+        if (state.abortController) {
+          state.abortController.abort();
+        }
+      });
+
+      btnRun.addEventListener('click', async () => {
+        if (state.isRunning) return;
+        if (!state.bruteEditor || !state.solEditor) return;
+
+        const numTests = Math.max(1, Math.min(2000, Number(inputNumTests.value || 50)));
+        const timeLimitMs = Math.max(50, Math.min(30000, Number(inputTimeLimit.value || 1000)));
+
+        hideErrorBanner();
+        state.results = [];
+        state.passed = 0;
+        state.failed = 0;
+        state.total = numTests;
+        state.maxTime = 0;
+        updateStats();
+        resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-neutral-400 dark:text-neutral-500">Đang biên dịch và chạy test...</td></tr>';
+        runStatusText.textContent = 'Đang khởi chạy...';
+
+        const payload = {
+          brute_code: state.bruteEditor.getValue(),
+          solution_code: state.solEditor.getValue(),
+          brute_lang: selectBruteLang.value,
+          solution_lang: selectSolLang.value,
+          num_tests: numTests,
+          time_limit_ms: timeLimitMs,
+          generator_mode: state.generatorMode,
+          data_type: selectDataType.value,
+          n_min: Number(inputNMin.value || 1),
+          n_max: Number(inputNMax.value || 20),
+          val_min: Number(inputValMin.value || -100),
+          val_max: Number(inputValMax.value || 100),
+          problem_description: inputProblemDesc.value,
+          api_key: state.generatorMode === 'ai' ? inputApiKey.value : '',
+          ai_script: state.generatorMode === 'ai' && textareaAiScript.value.trim()
+            ? textareaAiScript.value
+            : null,
+        };
+
+        state.abortController = new AbortController();
+        setRunningState(true);
+
+        try {
+          const resp = await fetch('/api/stress-test/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: state.abortController.signal,
+          });
+
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData.detail || `HTTP ${resp.status}`);
+          }
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              const ev = JSON.parse(line);
+              handleStreamEvent(ev);
+            }
+          }
+          if (buffer.trim()) {
+            handleStreamEvent(JSON.parse(buffer));
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            runStatusText.textContent = 'Đã dừng bởi người dùng.';
+          } else {
+            showErrorBanner('Lỗi thực thi', err.message);
+            runStatusText.textContent = 'Gặp lỗi.';
+            if (state.results.length === 0) {
+              resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-neutral-400">Đã dừng do lỗi.</td></tr>';
+            }
+          }
+        } finally {
+          setRunningState(false);
+          state.abortController = null;
+        }
+      });
+
+      function handleStreamEvent(ev) {
+        if (ev.type === 'ai_script') {
+          textareaAiScript.value = ev.script;
+          btnToggleAiPreview.classList.remove('hidden');
+        } else if (ev.type === 'meta') {
+          badgeBruteLang.textContent = ev.brute_lang === 'cpp' ? 'C++' : 'Python';
+          badgeSolLang.textContent = ev.solution_lang === 'cpp' ? 'C++' : 'Python';
+          state.total = ev.total;
+          updateStats();
+        } else if (ev.type === 'compile_error') {
+          const langLabel = ev.language === 'cpp' ? 'C++20' : ev.language === 'python' ? 'Python 3' : ev.language;
+          showErrorBanner(`Compile Error — File ${ev.failed_file} (${langLabel})`, ev.error);
+          runStatusText.textContent = `Lỗi biên dịch ở ${ev.failed_file}.`;
+          resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-500">Dừng do lỗi biên dịch.</td></tr>';
+        } else if (ev.type === 'generator_error') {
+          showErrorBanner('Generator Error', ev.error);
+          runStatusText.textContent = 'Lỗi sinh testcase.';
+          if (state.results.length === 0) {
+            resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-500">Dừng do lỗi bộ sinh test.</td></tr>';
+          }
+        } else if (ev.type === 'test_result') {
+          state.results.push(ev);
+          if (ev.status === 'AC') state.passed += 1;
+          else state.failed += 1;
+          state.maxTime = Math.max(state.maxTime, ev.time_ms || 0);
+          updateStats();
+          renderResultsTable();
+          runStatusText.textContent = `Đang chạy ${state.results.length} / ${state.total}...`;
+        } else if (ev.type === 'summary') {
+          state.passed = ev.passed;
+          state.failed = ev.failed;
+          state.total = ev.total;
+          state.maxTime = ev.max_time_ms;
+          updateStats();
+          runStatusText.textContent = ev.failed === 0
+            ? `Hoàn tất: ${ev.passed}/${ev.total} AC`
+            : `Hoàn tất: ${ev.failed} test lỗi`;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
