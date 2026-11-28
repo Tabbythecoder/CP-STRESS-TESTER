@@ -1,0 +1,36 @@
+name: Build and Release App
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_name: CP-Stress-Tester-Windows.exe
+            sep: ";"
+          - os: ubuntu-latest
+            artifact_name: CP-Stress-Tester-Linux
+            sep: ":"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build executable
+        run: |
+          pyinstaller --onefile --add-data "static${{ matrix.sep }}static" --name "${{ matrix.artifact_name }}" app/main.py
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.artifact_name }}

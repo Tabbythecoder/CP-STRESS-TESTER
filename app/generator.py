@@ -19,7 +19,33 @@ load_dotenv(dotenv_path=ENV_PATH, override=False)
 
 DataType = Literal["array", "matrix", "string", "tree", "graph"]
 
-DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3-flash-preview"
+
+# Prioritized based on live availability, latency, and code generation quality.
+FALLBACK_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-flash-latest",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+)
+_FALLBACK_STATUS_CODES = {404, 429, 503}
+_EXCLUDED_MODEL_TOKENS = (
+    "-tts",
+    "-image",
+    "transcribe",
+    "robotics",
+    "computer-use",
+    "deep-research",
+    "lyria",
+    "nano-banana",
+    "antigravity",
+    "embedding",
+)
 
 
 def has_env_api_key() -> bool:
@@ -144,6 +170,111 @@ def _extract_python_code(raw_text: str) -> str:
     return raw_text.strip() + "\n"
 
 
+def _build_candidate_models(preferred_model: str) -> list[str]:
+    """Build an ordered, deduplicated list of candidate Gemini models."""
+    ordered: list[str] = []
+    for candidate in (preferred_model.strip(), DEFAULT_GEMINI_MODEL, *FALLBACK_GEMINI_MODELS):
+        if candidate and candidate not in ordered:
+            ordered.append(candidate)
+    return ordered
+
+
+def _is_text_generation_model(model_id: str) -> bool:
+    """Filter out non-text/specialized Gemini models (TTS, image, robotics, etc.)."""
+    lowered = model_id.lower()
+    if "gemini" not in lowered:
+        return False
+    return not any(tok in lowered for tok in _EXCLUDED_MODEL_TOKENS)
+
+
+def discover_available_gemini_models(
+    api_key: str,
+    client: httpx.Client | None = None,
+) -> list[str]:
+    """Query Gemini models.list to discover text models supporting generateContent."""
+    headers = {"x-goog-api-key": api_key}
+    url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"
+    try:
+        if client is not None:
+            resp = client.get(url, headers=headers, timeout=15.0)
+        else:
+            with httpx.Client(timeout=15.0) as owned_client:
+                resp = owned_client.get(url, headers=headers)
+    except httpx.HTTPError:
+        return []
+
+    if resp.status_code != 200:
+        return []
+
+    models = resp.json().get("models") or []
+    discovered: list[str] = []
+    for item in models:
+        methods = item.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = (item.get("name") or "").removeprefix("models/").strip()
+        if name and _is_text_generation_model(name):
+            discovered.append(name)
+
+    # Prefer Flash models first for faster code generation, then others.
+    discovered.sort(key=lambda m: (0 if "flash" in m else 1, m))
+    return discovered
+
+
+def _extract_api_error_message(resp: httpx.Response) -> str:
+    """Extract a concise error message from a non-200 Gemini API response."""
+    try:
+        return str(resp.json().get("error", {}).get("message", resp.text))
+    except Exception:
+        return resp.text
+
+
+def _request_script_from_model(
+    client: httpx.Client,
+    model: str,
+    api_key: str,
+    prompt: str,
+) -> tuple[str | None, int | None, str]:
+    """Try generating and syntax-checking a Python script with one Gemini model."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4},
+    }
+
+    try:
+        resp = client.post(url, headers=headers, json=payload)
+    except httpx.TimeoutException as exc:
+        return None, 504, f"Timeout khi gọi {model}: {exc}"
+    except httpx.HTTPError as exc:
+        return None, None, f"Lỗi kết nối tới Gemini API ({model}): {exc}"
+
+    if resp.status_code != 200:
+        return None, resp.status_code, _extract_api_error_message(resp)
+
+    data = resp.json()
+    candidates = data.get("candidates") or []
+    if not candidates:
+        return None, 502, f"Model {model} không trả về nội dung nào."
+
+    parts = candidates[0].get("content", {}).get("parts") or []
+    text = "".join(part.get("text", "") for part in parts)
+    if not text.strip():
+        return None, 502, f"Model {model} trả về nội dung rỗng."
+
+    script = _extract_python_code(text)
+    try:
+        compile(script, "<ai_generator>", "exec")
+    except SyntaxError as exc:
+        return None, 502, f"Script từ {model} bị lỗi cú pháp: {exc}"
+
+    return script, 200, ""
+
+
 def generate_ai_test_script(
     api_key: str = "",
     problem_description: str = "",
@@ -153,7 +284,7 @@ def generate_ai_test_script(
     val_max: int = 100,
     model: str = DEFAULT_GEMINI_MODEL,
 ) -> str:
-    """Call Gemini REST API to generate a standalone Python 3 testcase generator script."""
+    """Call Gemini REST API with automatic model fallback to generate a Python test script."""
     cleaned_key = resolve_gemini_api_key(api_key)
     if not cleaned_key:
         raise ValueError(
@@ -177,44 +308,50 @@ def generate_ai_test_script(
         f"Problem Input Description & Constraints:\n{desc}\n"
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": cleaned_key,
-    }
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4},
-    }
+    tried: set[str] = set()
+    errors: list[str] = []
+    candidates = _build_candidate_models(model)
 
-    try:
-        with httpx.Client(timeout=30.0) as client:
-            resp = client.post(url, headers=headers, json=payload)
-    except httpx.HTTPError as exc:
-        raise RuntimeError(f"Lỗi kết nối tới Gemini API: {exc}") from exc
+    with httpx.Client(timeout=25.0) as client:
+        idx = 0
+        discovered_loaded = False
+        while idx < len(candidates):
+            current_model = candidates[idx]
+            idx += 1
+            if current_model in tried:
+                continue
+            tried.add(current_model)
 
-    if resp.status_code != 200:
-        try:
-            detail = resp.json().get("error", {}).get("message", resp.text)
-        except Exception:
-            detail = resp.text
-        raise RuntimeError(f"Gemini API trả về lỗi ({resp.status_code}): {detail}")
+            script, status_code, detail = _request_script_from_model(
+                client=client,
+                model=current_model,
+                api_key=cleaned_key,
+                prompt=prompt,
+            )
+            if script is not None:
+                return script
 
-    data = resp.json()
-    candidates = data.get("candidates") or []
-    if not candidates:
-        raise RuntimeError("Gemini API không trả về nội dung nào.")
+            # Fail fast on authentication / permission errors instead of burning retries.
+            if status_code in (401, 403):
+                raise RuntimeError(f"Gemini API Key không hợp lệ hoặc thiếu quyền ({status_code}): {detail}")
+            if status_code == 400 and "api key" in detail.lower():
+                raise RuntimeError(f"Gemini API Key không hợp lệ (400): {detail}")
 
-    parts = candidates[0].get("content", {}).get("parts") or []
-    text = "".join(part.get("text", "") for part in parts)
-    script = _extract_python_code(text)
+            errors.append(f"{current_model} ({status_code or 'NET'}): {detail}")
 
-    try:
-        compile(script, "<ai_generator>", "exec")
-    except SyntaxError as exc:
-        raise RuntimeError(f"Script Python do AI sinh ra bị lỗi cú pháp: {exc}") from exc
+            should_fallback = status_code in _FALLBACK_STATUS_CODES or status_code in (502, 504)
+            if not should_fallback:
+                raise RuntimeError(f"Gemini API trả về lỗi ({status_code}): {detail}")
 
-    return script
+            # If static candidates are exhausted, dynamically discover other working models once.
+            if idx >= len(candidates) and not discovered_loaded:
+                discovered_loaded = True
+                for extra in discover_available_gemini_models(cleaned_key, client=client):
+                    if extra not in tried and extra not in candidates:
+                        candidates.append(extra)
+
+    summary = "; ".join(errors[-3:]) if errors else "Không có model nào khả dụng."
+    raise RuntimeError(f"Tất cả model Gemini dự phòng đều gặp lỗi: {summary}")
 
 
 def run_ai_generator_script(script_path: str, cwd: str, timeout_sec: float = 3.0) -> str:
