@@ -7,13 +7,34 @@ import random
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import Literal
 
 import httpx
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_PATH = BASE_DIR / ".env"
+load_dotenv(dotenv_path=ENV_PATH, override=False)
 
 DataType = Literal["array", "matrix", "string", "tree", "graph"]
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+
+
+def has_env_api_key() -> bool:
+    """Return True if GEMINI_API_KEY is configured in environment or .env."""
+    load_dotenv(dotenv_path=ENV_PATH, override=False)
+    return bool(os.getenv("GEMINI_API_KEY", "").strip())
+
+
+def resolve_gemini_api_key(api_key: str = "") -> str:
+    """Resolve Gemini API key from explicit input first, then backend .env."""
+    cleaned = api_key.strip()
+    if cleaned:
+        return cleaned
+    load_dotenv(dotenv_path=ENV_PATH, override=False)
+    return os.getenv("GEMINI_API_KEY", "").strip()
 
 
 def validate_bounds(
@@ -124,18 +145,20 @@ def _extract_python_code(raw_text: str) -> str:
 
 
 def generate_ai_test_script(
-    api_key: str,
-    problem_description: str,
-    n_min: int,
-    n_max: int,
-    val_min: int,
-    val_max: int,
+    api_key: str = "",
+    problem_description: str = "",
+    n_min: int = 1,
+    n_max: int = 20,
+    val_min: int = -100,
+    val_max: int = 100,
     model: str = DEFAULT_GEMINI_MODEL,
 ) -> str:
     """Call Gemini REST API to generate a standalone Python 3 testcase generator script."""
-    cleaned_key = api_key.strip()
+    cleaned_key = resolve_gemini_api_key(api_key)
     if not cleaned_key:
-        raise ValueError("Vui lòng nhập Gemini API Key để dùng chế độ AI Generator.")
+        raise ValueError(
+            "Chưa có Gemini API Key. Hãy thêm GEMINI_API_KEY vào tệp .env hoặc nhập trong Cài đặt."
+        )
 
     desc = problem_description.strip()
     if not desc:

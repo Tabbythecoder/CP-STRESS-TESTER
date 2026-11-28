@@ -6,7 +6,7 @@
   <title>CP Stress-Tester</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -32,47 +32,76 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.4); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.45); }
   </style>
 </head>
-<body class="bg-[#fafafa] text-[#171717] dark:bg-[#0a0a0a] dark:text-[#ededed] transition-colors duration-150">
+<body class="bg-[#fafafa] text-[#171717] dark:bg-[#09090b] dark:text-[#fafafa] transition-colors duration-150">
   <div class="min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 h-12 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-md">
-      <div class="max-w-[1600px] mx-auto h-full px-4 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-6 h-6 rounded-md bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center text-xs font-bold tracking-tight">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 h-14 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-white/85 dark:bg-[#09090b]/85 backdrop-blur-md">
+      <div class="max-w-[1480px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center text-xs font-bold tracking-tight shadow-sm">
             CP
           </div>
-          <span class="font-semibold text-sm tracking-tight">CP Stress-Tester</span>
-          <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400">
-            Local
-          </span>
+          <div class="flex items-center gap-2">
+            <h1 class="font-semibold text-sm tracking-tight">CP Stress-Tester</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400">
+              Local
+            </span>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- Compact AI Status Pill + Settings Gear -->
+          <div class="inline-flex items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/90 overflow-hidden">
+            <button
+              id="btn-ai-status"
+              type="button"
+              class="h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 transition-colors"
+              title="Trạng thái kết nối Gemini API"
+            >
+              <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-neutral-400"></span>
+              <span id="ai-status-text">Đang kiểm tra AI...</span>
+            </button>
+            <button
+              id="btn-open-settings"
+              type="button"
+              class="h-8 w-8 inline-flex items-center justify-center border-l border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800/80 transition-colors"
+              title="Cài đặt Gemini API Key tùy chỉnh"
+              aria-label="Cài đặt AI"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+
           <button
             id="btn-load-sample"
             type="button"
-            class="h-7 px-2.5 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            title="Nạp ví dụ mẫu (có lỗi WA để kiểm thử nhanh)"
+            class="h-8 px-3 text-xs font-medium rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/90 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5"
+            title="Nạp cặp code Brute Force & Solution mẫu để chạy thử ngay"
           >
-            Nạp mẫu
+            <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span id="btn-load-sample-label">Nạp ví dụ mẫu</span>
           </button>
+
           <button
             id="btn-theme-toggle"
             type="button"
-            class="h-7 w-7 inline-flex items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            class="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/90 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
             title="Chuyển Dark / Light mode"
-            aria-label="Toggle theme"
+            aria-label="Chuyển giao diện sáng/tối"
           >
-            <!-- Sun (shown in dark mode) -->
-            <svg id="icon-sun" class="w-3.5 h-3.5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
             </svg>
-            <!-- Moon (shown in light mode) -->
-            <svg id="icon-moon" class="w-3.5 h-3.5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
             </svg>
           </button>
@@ -80,64 +109,64 @@
       </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 flex flex-col gap-3">
-      <!-- ZONE 1: Dual Code Editors -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <!-- Left: Brute Force -->
-        <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
-          <div class="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/50">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500"></span>
-              <span class="text-xs font-semibold tracking-tight">Code Brute Force</span>
-              <span id="badge-brute-lang" class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono">
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+      <!-- UPPER HALF: Dual Code Editors -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Left Editor: Brute Force -->
+        <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] overflow-hidden shadow-xs flex flex-col">
+          <div class="h-11 px-4 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/40">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="text-xs font-semibold tracking-tight truncate">Code Brute Force <span class="font-normal text-neutral-500 dark:text-neutral-400">(Code chuẩn)</span></span>
+              <span id="badge-brute-lang" class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono shrink-0">
                 C++
               </span>
             </div>
             <select
               id="select-brute-lang"
-              aria-label="Ngôn ngữ Brute Force"
-              class="h-7 px-2 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+              aria-label="Ngôn ngữ Code Brute Force"
+              class="h-7 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
             >
               <option value="auto">Tự động</option>
               <option value="cpp">C++20</option>
               <option value="python">Python 3</option>
             </select>
           </div>
-          <div id="editor-brute" class="w-full h-[330px]"></div>
+          <div id="editor-brute" class="w-full h-[340px]"></div>
         </div>
 
-        <!-- Right: Solution -->
-        <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
-          <div class="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/50">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-              <span class="text-xs font-semibold tracking-tight">Code Solution</span>
-              <span id="badge-sol-lang" class="px-1.5 py-0.5 text-[11px] font-medium rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono">
+        <!-- Right Editor: Solution -->
+        <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] overflow-hidden shadow-xs flex flex-col">
+          <div class="h-11 px-4 border-b border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-2 bg-neutral-50/70 dark:bg-neutral-900/40">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+              <span class="text-xs font-semibold tracking-tight truncate">Code Solution <span class="font-normal text-neutral-500 dark:text-neutral-400">(Code cần kiểm tra)</span></span>
+              <span id="badge-sol-lang" class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 mono shrink-0">
                 C++
               </span>
             </div>
             <select
               id="select-sol-lang"
-              aria-label="Ngôn ngữ Solution"
-              class="h-7 px-2 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
+              aria-label="Ngôn ngữ Code Solution"
+              class="h-7 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400"
             >
               <option value="auto">Tự động</option>
               <option value="cpp">C++20</option>
               <option value="python">Python 3</option>
             </select>
           </div>
-          <div id="editor-solution" class="w-full h-[330px]"></div>
+          <div id="editor-solution" class="w-full h-[340px]"></div>
         </div>
       </section>
 
-      <!-- ZONE 2: Middle Control Bar -->
-      <section class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] p-3.5 flex flex-col gap-3">
-        <!-- Row 1: General settings + Mode Switch + Run CTA -->
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="w-32">
-            <label for="input-num-tests" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-              Số lượng testcase
+      <!-- MIDDLE CONTROL BAR -->
+      <section class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 shadow-xs flex flex-col gap-3.5">
+        <!-- Single Horizontal Control Row -->
+        <div class="flex flex-wrap lg:flex-nowrap items-end gap-3">
+          <div class="w-28 shrink-0">
+            <label for="input-num-tests" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
+              Số lượng test
             </label>
             <input
               id="input-num-tests"
@@ -145,12 +174,12 @@
               min="1"
               max="2000"
               value="50"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-9 px-3 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
-          <div class="w-36">
-            <label for="input-time-limit" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
+          <div class="w-32 shrink-0">
+            <label for="input-time-limit" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
               Time Limit (ms)
             </label>
             <input
@@ -160,76 +189,76 @@
               max="30000"
               step="50"
               value="1000"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-9 px-3 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
-          <div class="flex-1 min-w-[240px]">
-            <label for="input-problem-desc" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-              Giới hạn đề bài / Mô tả Input
+          <div class="flex-1 min-w-[220px]">
+            <label for="input-problem-desc" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
+              Giới hạn / Mô tả Input đề bài
             </label>
             <input
               id="input-problem-desc"
               type="text"
-              placeholder="VD: Dòng 1 chứa N (1 <= N <= 100), dòng 2 chứa N số nguyên ai (-10^9 <= ai <= 10^9)..."
-              class="w-full h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              placeholder="1 <= N <= 10^5, mảng N số nguyên từ -10^9 đến 10^9"
+              class="w-full h-9 px-3 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 placeholder:text-neutral-400 dark:placeholder:text-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
-          <!-- Generator Mode Segmented Control -->
-          <div>
-            <span class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-              Chế độ sinh test
+          <!-- Quick Mode Switch -->
+          <div class="shrink-0">
+            <span class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
+              Cách tạo test
             </span>
-            <div class="h-8 p-0.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 inline-flex items-center">
+            <div class="h-9 p-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 inline-flex items-center gap-0.5">
               <button
                 id="tab-mode-rule"
                 type="button"
-                class="h-7 px-3 text-xs font-medium rounded transition-colors bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm"
+                class="h-7 px-3 text-xs font-medium rounded-md transition-colors bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs whitespace-nowrap"
               >
-                Rule-based
+                Chọn mẫu có sẵn (Rule-based)
               </button>
               <button
                 id="tab-mode-ai"
                 type="button"
-                class="h-7 px-3 text-xs font-medium rounded transition-colors text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                class="h-7 px-3 text-xs font-medium rounded-md transition-colors text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white whitespace-nowrap"
               >
-                AI Generator
+                Tự động bằng AI
               </button>
             </div>
           </div>
 
-          <!-- Run / Stop Buttons -->
-          <div class="flex items-center gap-2">
+          <!-- Prominent Run CTA -->
+          <div class="flex items-center gap-2 shrink-0">
             <button
               id="btn-run"
               type="button"
-              class="h-8 px-4 rounded-md text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1.5"
+              class="h-9 px-5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xs inline-flex items-center gap-2 whitespace-nowrap"
             >
               <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"></path>
               </svg>
-              <span id="btn-run-label">Chạy Stress Test</span>
+              <span id="btn-run-label">Chạy kiểm tra</span>
             </button>
             <button
               id="btn-stop"
               type="button"
-              class="hidden h-8 px-3 rounded-md text-xs font-medium border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
+              class="hidden h-9 px-3.5 rounded-lg text-xs font-medium border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
             >
               Dừng
             </button>
           </div>
         </div>
 
-        <!-- Row 2A: Rule-based Panel -->
-        <div id="panel-rule" class="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-end gap-3">
+        <!-- Secondary Strip A: Rule-based Presets -->
+        <div id="panel-rule" class="pt-3 border-t border-neutral-200/80 dark:border-neutral-800/80 flex flex-wrap items-end gap-3">
           <div class="w-44">
             <label for="select-data-type" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-              Kiểu dữ liệu
+              Mẫu dữ liệu
             </label>
             <select
               id="select-data-type"
-              class="w-full h-8 px-2.5 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-8 px-2.5 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             >
               <option value="array">Mảng 1 chiều</option>
               <option value="matrix">Ma trận 2D</option>
@@ -239,7 +268,7 @@
             </select>
           </div>
 
-          <div class="w-28">
+          <div class="w-24">
             <label for="input-n-min" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
               N_min
             </label>
@@ -247,11 +276,11 @@
               id="input-n-min"
               type="number"
               value="1"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-8 px-2.5 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
-          <div class="w-28">
+          <div class="w-24">
             <label for="input-n-max" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
               N_max
             </label>
@@ -259,7 +288,7 @@
               id="input-n-max"
               type="number"
               value="20"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-8 px-2.5 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
@@ -271,7 +300,7 @@
               id="input-val-min"
               type="number"
               value="-100"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-8 px-2.5 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
@@ -283,7 +312,7 @@
               id="input-val-max"
               type="number"
               value="100"
-              class="w-full h-8 px-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              class="w-full h-8 px-2.5 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 
@@ -294,149 +323,141 @@
           </div>
         </div>
 
-        <!-- Row 2B: AI Generator Panel -->
-        <div id="panel-ai" class="hidden pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-2.5">
-          <div class="flex flex-wrap items-end gap-3">
-            <div class="flex-1 min-w-[260px] max-w-md">
-              <label for="input-api-key" class="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1">
-                Gemini API Key <span class="text-neutral-400 dark:text-neutral-500">(chỉ lưu tại localStorage trình duyệt)</span>
-              </label>
-              <div class="relative flex items-center">
-                <input
-                  id="input-api-key"
-                  type="password"
-                  placeholder="AIza..."
-                  autocomplete="off"
-                  class="w-full h-8 pl-2.5 pr-14 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-                />
-                <button
-                  id="btn-toggle-key"
-                  type="button"
-                  class="absolute right-1.5 h-5 px-1.5 text-[10px] font-medium rounded text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
-                >
-                  Hiện
-                </button>
-              </div>
+        <!-- Secondary Strip B: AI Generator (No inline API key clutter) -->
+        <div id="panel-ai" class="hidden pt-3 border-t border-neutral-200/80 dark:border-neutral-800/80 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-neutral-600 dark:text-neutral-400">
+              AI sẽ đọc <span class="font-medium text-neutral-800 dark:text-neutral-200">Giới hạn / Mô tả Input</span> ở trên và tự động viết script Python sinh test chuẩn định dạng đề bài.
+            </p>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-gen-ai-script"
+                type="button"
+                class="h-8 px-3 rounded-lg text-xs font-medium border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              >
+                Sinh trước script Python
+              </button>
+              <button
+                id="btn-toggle-ai-preview"
+                type="button"
+                class="hidden h-8 px-3 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              >
+                Xem / Sửa script
+              </button>
             </div>
-
-            <button
-              id="btn-gen-ai-script"
-              type="button"
-              class="h-8 px-3 rounded-md text-xs font-medium border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            >
-              Sinh trước script Python
-            </button>
-
-            <button
-              id="btn-toggle-ai-preview"
-              type="button"
-              class="hidden h-8 px-3 rounded-md text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:underline"
-            >
-              Xem / Sửa script
-            </button>
           </div>
 
           <div id="ai-script-box" class="hidden">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between mb-1.5">
               <span class="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 Script Python sinh test (có thể chỉnh sửa trước khi chạy)
               </span>
-              <button id="btn-clear-ai-script" type="button" class="text-[11px] text-neutral-500 hover:text-rose-500">
+              <button id="btn-clear-ai-script" type="button" class="text-[11px] text-neutral-500 hover:text-rose-500 transition-colors">
                 Xoá script để AI sinh lại
               </button>
             </div>
             <textarea
               id="textarea-ai-script"
               rows="5"
-              class="w-full p-2.5 text-xs mono rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-              placeholder="# Script Python sẽ tự động được sinh khi chạy..."
+              class="w-full p-3 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              placeholder="# Script Python sẽ tự động được sinh khi bấm Chạy kiểm tra..."
             ></textarea>
           </div>
         </div>
       </section>
 
-      <!-- ZONE 3: Stats & Testcase Table -->
-      <section class="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] overflow-hidden flex flex-col">
-        <!-- Stats Bar -->
-        <div class="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3 bg-neutral-50/50 dark:bg-neutral-900/30">
-          <div class="flex flex-wrap items-center gap-6">
-            <div>
-              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Passed / Total</div>
-              <div id="stat-passed" class="text-base font-semibold mono tracking-tight">0 / 0</div>
-            </div>
-            <div class="h-7 w-px bg-neutral-200 dark:bg-neutral-800"></div>
-            <div>
-              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Failed</div>
-              <div id="stat-failed" class="text-base font-semibold mono tracking-tight text-neutral-500">0</div>
-            </div>
-            <div class="h-7 w-px bg-neutral-200 dark:bg-neutral-800"></div>
-            <div>
-              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Max Time</div>
-              <div id="stat-max-time" class="text-base font-semibold mono tracking-tight">0 ms</div>
+      <!-- LOWER HALF: 3 Summary Metric Cards + Results Table -->
+      <section class="flex flex-col gap-4">
+        <!-- 3 Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 shadow-xs">
+            <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Tỷ lệ đạt</div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-2">
+              <div id="card-pass-rate" class="text-2xl font-semibold mono tracking-tight">—</div>
+              <span id="card-pass-sub" class="text-xs text-neutral-500 dark:text-neutral-400 mono">0 / 0 test</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-3">
-            <span id="run-status-text" class="text-xs text-neutral-500 dark:text-neutral-400"></span>
-            <label class="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none">
+          <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 shadow-xs">
+            <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Số test lỗi</div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-2">
+              <div id="card-fail-count" class="text-2xl font-semibold mono tracking-tight text-neutral-400">0</div>
+              <span id="card-fail-sub" class="text-xs text-neutral-500 dark:text-neutral-400">Chưa chạy</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 shadow-xs">
+            <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Thời gian lâu nhất</div>
+            <div class="mt-1.5 flex items-baseline justify-between gap-2">
+              <div id="card-max-time" class="text-2xl font-semibold mono tracking-tight">0 ms</div>
+              <span id="card-time-sub" class="text-xs text-neutral-500 dark:text-neutral-400 mono">Giới hạn 1000 ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Table Card -->
+        <div class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] overflow-hidden shadow-xs flex flex-col">
+          <div class="px-4 py-3 border-b border-neutral-200/80 dark:border-neutral-800/80 flex flex-wrap items-center justify-between gap-3 bg-neutral-50/50 dark:bg-neutral-900/30">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-semibold tracking-tight">Kết quả từng test</span>
+              <span id="run-status-text" class="text-xs text-neutral-500 dark:text-neutral-400"></span>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none">
               <input id="chk-only-failed" type="checkbox" class="rounded border-neutral-300 dark:border-neutral-700 accent-neutral-900 dark:accent-white" />
               Chỉ hiện test lỗi
             </label>
           </div>
-        </div>
 
-        <!-- Compile / Generator Error Banner -->
-        <div id="error-banner" class="hidden m-3 p-3.5 rounded-md border border-rose-300 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-rose-600 text-white mono">CE</span>
+          <!-- Compile / Generator Error Banner -->
+          <div id="error-banner" class="hidden m-4 p-3.5 rounded-lg border border-rose-300 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-rose-600 text-white mono">LỖI</span>
               <span id="error-banner-title" class="text-xs font-semibold text-rose-700 dark:text-rose-300">
                 Compile Error
               </span>
             </div>
+            <pre id="error-banner-body" class="text-xs mono text-rose-800 dark:text-rose-200 whitespace-pre-wrap break-words max-h-56 overflow-y-auto"></pre>
           </div>
-          <pre id="error-banner-body" class="text-xs mono text-rose-800 dark:text-rose-200 whitespace-pre-wrap break-words max-h-56 overflow-y-auto"></pre>
-        </div>
 
-        <!-- Table -->
-        <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 z-10 bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              <tr>
-                <th class="py-2.5 px-4 w-24">Test #</th>
-                <th class="py-2.5 px-4 w-28">Trạng thái</th>
-                <th class="py-2.5 px-4 w-36">Thời gian chạy</th>
-                <th class="py-2.5 px-4">Chi tiết lỗi</th>
-                <th class="py-2.5 px-4 w-48 text-right">Hành động</th>
-              </tr>
-            </thead>
-            <tbody id="results-tbody" class="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs">
-              <tr>
-                <td colspan="5" class="py-10 text-center text-neutral-400 dark:text-neutral-500">
-                  Chưa có kết quả. Nhập code Brute Force &amp; Solution rồi bấm <strong>Chạy Stress Test</strong>.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <!-- Table -->
+          <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                <tr>
+                  <th class="py-2.5 px-4 w-24">Test</th>
+                  <th class="py-2.5 px-4 w-28">Kết quả</th>
+                  <th class="py-2.5 px-4 w-32">Thời gian</th>
+                  <th class="py-2.5 px-4">Chi tiết</th>
+                  <th class="py-2.5 px-4 w-44 text-right">So sánh</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody" class="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs">
+                <tr>
+                  <td colspan="5" class="py-12 text-center text-neutral-400 dark:text-neutral-500">
+                    Chưa có kết quả. Bấm <strong class="text-neutral-600 dark:text-neutral-300">Nạp ví dụ mẫu</strong> hoặc dán code của bạn rồi chọn <strong class="text-neutral-600 dark:text-neutral-300">Chạy kiểm tra</strong>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- 3-Column Comparison Modal -->
+  <!-- 3-Column Diff Comparison Modal -->
   <div id="diff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-    <div class="w-full max-w-6xl max-h-[88vh] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] shadow-2xl flex flex-col overflow-hidden">
-      <!-- Modal Header -->
+    <div class="w-full max-w-6xl max-h-[88vh] rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span id="modal-test-title" class="text-sm font-semibold">Test #1</span>
-          <span id="modal-status-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded mono">WA</span>
+          <span id="modal-status-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-md mono">WA</span>
           <span id="modal-time-badge" class="text-xs text-neutral-500 dark:text-neutral-400 mono">0 ms</span>
         </div>
         <button
           id="btn-close-modal"
           type="button"
-          class="h-7 px-2.5 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          class="h-7 px-3 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
         >
           Đóng (Esc)
         </button>
@@ -444,39 +465,108 @@
 
       <div id="modal-error-line" class="hidden px-4 py-2 text-xs text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/20 border-b border-neutral-200 dark:border-neutral-800 mono"></div>
 
-      <!-- 3-Column Diff Body -->
       <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800 overflow-hidden">
         <!-- Col 1: Input -->
         <div class="flex flex-col min-h-[260px] max-h-[65vh]">
-          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
-            <span class="text-xs font-semibold">Input gây lỗi</span>
-            <button data-copy-target="modal-input" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <div class="px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold">Input</span>
+            <button data-copy-target="modal-input" type="button" class="copy-btn h-6 px-2.5 text-[11px] font-medium rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
               Copy
             </button>
           </div>
-          <pre id="modal-input" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+          <pre id="modal-input" class="flex-1 p-3.5 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
         </div>
 
         <!-- Col 2: Expected -->
         <div class="flex flex-col min-h-[260px] max-h-[65vh]">
-          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Expected (Brute Force)</span>
-            <button data-copy-target="modal-expected" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <div class="px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Kết quả đúng</span>
+            <button data-copy-target="modal-expected" type="button" class="copy-btn h-6 px-2.5 text-[11px] font-medium rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
               Copy
             </button>
           </div>
-          <pre id="modal-expected" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+          <pre id="modal-expected" class="flex-1 p-3.5 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
         </div>
 
         <!-- Col 3: Actual -->
         <div class="flex flex-col min-h-[260px] max-h-[65vh]">
-          <div class="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
-            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Actual (Solution)</span>
-            <button data-copy-target="modal-actual" type="button" class="copy-btn h-6 px-2 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <div class="px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 flex items-center justify-between">
+            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Kết quả của bạn</span>
+            <button data-copy-target="modal-actual" type="button" class="copy-btn h-6 px-2.5 text-[11px] font-medium rounded-md border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
               Copy
             </button>
           </div>
-          <pre id="modal-actual" class="flex-1 p-3 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+          <pre id="modal-actual" class="flex-1 p-3.5 text-xs mono overflow-auto whitespace-pre-wrap break-all select-all"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact AI Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+        <span class="text-sm font-semibold">Cài đặt Gemini AI</span>
+        <button
+          id="btn-close-settings"
+          type="button"
+          class="h-7 px-2.5 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+        >
+          Đóng
+        </button>
+      </div>
+
+      <div class="p-4 flex flex-col gap-4">
+        <div class="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-medium text-neutral-800 dark:text-neutral-200">Khóa từ tệp <span class="mono">.env</span></div>
+            <div id="settings-model-label" class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 mono">Model: gemini-2.5-flash</div>
+          </div>
+          <span id="settings-env-badge" class="px-2 py-0.5 text-[11px] font-medium rounded-full border">
+            Đang kiểm tra...
+          </span>
+        </div>
+
+        <div>
+          <label for="input-api-key" class="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+            Đổi API Key khác (tuỳ chọn)
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="input-api-key"
+              type="password"
+              placeholder="Để trống để dùng khóa từ .env"
+              autocomplete="off"
+              class="w-full h-9 pl-3 pr-14 text-xs mono rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            />
+            <button
+              id="btn-toggle-key"
+              type="button"
+              class="absolute right-2 h-6 px-2 text-[11px] font-medium rounded text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+            >
+              Hiện
+            </button>
+          </div>
+          <p class="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+            Chỉ lưu tại <span class="mono">localStorage</span> trên trình duyệt của bạn, ưu tiên dùng nếu được nhập.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            id="btn-clear-key"
+            type="button"
+            class="h-8 px-3 text-xs font-medium rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+          >
+            Dùng lại .env
+          </button>
+          <button
+            id="btn-save-settings"
+            type="button"
+            class="h-8 px-4 text-xs font-semibold rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors"
+          >
+            Lưu
+          </button>
         </div>
       </div>
     </div>
@@ -512,7 +602,7 @@ int main() {
     cin.tie(nullptr);
     int n;
     if (!(cin >> n)) return 0;
-    int ans = 0; // Cố tình dùng int hoặc bỏ sót phần tử khi n > 10 để demo WA
+    int ans = 0; // Cố tình dùng int / dừng sớm khi n > 12 để minh hoạ test WA
     for (int i = 0; i < n; ++i) {
         long long x;
         cin >> x;
@@ -540,6 +630,8 @@ int main() {
       const state = {
         theme: localStorage.getItem('cp_theme') || 'dark',
         generatorMode: 'rule',
+        envAiReady: false,
+        aiModel: 'gemini-2.5-flash',
         bruteEditor: null,
         solEditor: null,
         results: [],
@@ -558,6 +650,19 @@ int main() {
       const badgeBruteLang = document.getElementById('badge-brute-lang');
       const badgeSolLang = document.getElementById('badge-sol-lang');
 
+      const btnAiStatus = document.getElementById('btn-ai-status');
+      const aiStatusDot = document.getElementById('ai-status-dot');
+      const aiStatusText = document.getElementById('ai-status-text');
+      const btnOpenSettings = document.getElementById('btn-open-settings');
+      const settingsModal = document.getElementById('settings-modal');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const settingsEnvBadge = document.getElementById('settings-env-badge');
+      const settingsModelLabel = document.getElementById('settings-model-label');
+      const inputApiKey = document.getElementById('input-api-key');
+      const btnToggleKey = document.getElementById('btn-toggle-key');
+      const btnClearKey = document.getElementById('btn-clear-key');
+      const btnSaveSettings = document.getElementById('btn-save-settings');
+
       const tabModeRule = document.getElementById('tab-mode-rule');
       const tabModeAi = document.getElementById('tab-mode-ai');
       const panelRule = document.getElementById('panel-rule');
@@ -573,8 +678,6 @@ int main() {
       const inputValMax = document.getElementById('input-val-max');
       const ruleFormatHint = document.getElementById('rule-format-hint');
 
-      const inputApiKey = document.getElementById('input-api-key');
-      const btnToggleKey = document.getElementById('btn-toggle-key');
       const btnGenAiScript = document.getElementById('btn-gen-ai-script');
       const btnToggleAiPreview = document.getElementById('btn-toggle-ai-preview');
       const btnClearAiScript = document.getElementById('btn-clear-ai-script');
@@ -585,11 +688,16 @@ int main() {
       const btnRunLabel = document.getElementById('btn-run-label');
       const btnStop = document.getElementById('btn-stop');
       const btnLoadSample = document.getElementById('btn-load-sample');
+      const btnLoadSampleLabel = document.getElementById('btn-load-sample-label');
       const btnThemeToggle = document.getElementById('btn-theme-toggle');
 
-      const statPassed = document.getElementById('stat-passed');
-      const statFailed = document.getElementById('stat-failed');
-      const statMaxTime = document.getElementById('stat-max-time');
+      const cardPassRate = document.getElementById('card-pass-rate');
+      const cardPassSub = document.getElementById('card-pass-sub');
+      const cardFailCount = document.getElementById('card-fail-count');
+      const cardFailSub = document.getElementById('card-fail-sub');
+      const cardMaxTime = document.getElementById('card-max-time');
+      const cardTimeSub = document.getElementById('card-time-sub');
+
       const runStatusText = document.getElementById('run-status-text');
       const chkOnlyFailed = document.getElementById('chk-only-failed');
 
@@ -625,6 +733,95 @@ int main() {
 
       btnThemeToggle.addEventListener('click', () => {
         applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // AI status & Settings modal
+      function getCustomApiKey() {
+        return (localStorage.getItem('cp_gemini_api_key') || '').trim();
+      }
+
+      function renderAiStatus() {
+        const customKey = getCustomApiKey();
+        const ready = Boolean(customKey) || state.envAiReady;
+
+        if (ready) {
+          aiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          aiStatusText.textContent = 'AI Ready';
+          btnAiStatus.title = customKey
+            ? `AI sẵn sàng (đang dùng API Key tuỳ chỉnh, model ${state.aiModel})`
+            : `AI sẵn sàng (đã nạp GEMINI_API_KEY từ .env, model ${state.aiModel})`;
+        } else {
+          aiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          aiStatusText.textContent = 'Chưa có Key';
+          btnAiStatus.title = 'Chưa tìm thấy GEMINI_API_KEY trong .env — bấm để cài đặt';
+        }
+
+        settingsModelLabel.textContent = `Model: ${state.aiModel}`;
+        if (state.envAiReady) {
+          settingsEnvBadge.textContent = 'Đã nhận từ .env';
+          settingsEnvBadge.className = 'px-2 py-0.5 text-[11px] font-medium rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-400';
+        } else {
+          settingsEnvBadge.textContent = 'Chưa có trong .env';
+          settingsEnvBadge.className = 'px-2 py-0.5 text-[11px] font-medium rounded-full border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-400';
+        }
+      }
+
+      async function fetchAiStatus() {
+        try {
+          const resp = await fetch('/api/ai-status');
+          if (resp.ok) {
+            const data = await resp.json();
+            state.envAiReady = Boolean(data.ai_ready);
+            if (data.model) state.aiModel = data.model;
+          }
+        } catch {
+          state.envAiReady = false;
+        }
+        renderAiStatus();
+      }
+
+      inputApiKey.value = getCustomApiKey();
+      fetchAiStatus();
+
+      function openSettingsModal() {
+        inputApiKey.value = getCustomApiKey();
+        renderAiStatus();
+        settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.add('hidden');
+      }
+
+      btnAiStatus.addEventListener('click', openSettingsModal);
+      btnOpenSettings.addEventListener('click', openSettingsModal);
+      btnCloseSettings.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      btnToggleKey.addEventListener('click', () => {
+        const isPwd = inputApiKey.type === 'password';
+        inputApiKey.type = isPwd ? 'text' : 'password';
+        btnToggleKey.textContent = isPwd ? 'Ẩn' : 'Hiện';
+      });
+
+      btnClearKey.addEventListener('click', () => {
+        inputApiKey.value = '';
+        localStorage.removeItem('cp_gemini_api_key');
+        renderAiStatus();
+        closeSettingsModal();
+      });
+
+      btnSaveSettings.addEventListener('click', () => {
+        const val = inputApiKey.value.trim();
+        if (val) {
+          localStorage.setItem('cp_gemini_api_key', val);
+        } else {
+          localStorage.removeItem('cp_gemini_api_key');
+        }
+        renderAiStatus();
+        closeSettingsModal();
       });
 
       // Language detection mirroring backend heuristics
@@ -671,23 +868,10 @@ int main() {
         }
       }
 
-      // Restore persisted API key & codes
-      const savedApiKey = localStorage.getItem('cp_gemini_api_key') || '';
-      inputApiKey.value = savedApiKey;
-      inputApiKey.addEventListener('input', () => {
-        localStorage.setItem('cp_gemini_api_key', inputApiKey.value);
-      });
-
-      btnToggleKey.addEventListener('click', () => {
-        const isPwd = inputApiKey.type === 'password';
-        inputApiKey.type = isPwd ? 'text' : 'password';
-        btnToggleKey.textContent = isPwd ? 'Ẩn' : 'Hiện';
-      });
-
       // Mode switching
       function setGeneratorMode(mode) {
         state.generatorMode = mode;
-        const activeClasses = ['bg-white', 'dark:bg-neutral-800', 'text-neutral-900', 'dark:text-white', 'shadow-sm'];
+        const activeClasses = ['bg-white', 'dark:bg-neutral-800', 'text-neutral-900', 'dark:text-white', 'shadow-xs'];
         const inactiveClasses = ['text-neutral-500', 'dark:text-neutral-400', 'hover:text-neutral-900', 'dark:hover:text-white'];
         if (mode === 'rule') {
           tabModeRule.classList.add(...activeClasses);
@@ -724,14 +908,15 @@ int main() {
       });
 
       btnGenAiScript.addEventListener('click', async () => {
-        const apiKey = inputApiKey.value.trim();
+        const customKey = getCustomApiKey();
         const desc = inputProblemDesc.value.trim();
-        if (!apiKey) {
-          showErrorBanner('Thiếu API Key', 'Vui lòng nhập Gemini API Key.');
+        if (!customKey && !state.envAiReady) {
+          openSettingsModal();
           return;
         }
         if (!desc) {
-          showErrorBanner('Thiếu mô tả đề bài', 'Vui lòng nhập Giới hạn đề bài / Mô tả Input.');
+          showErrorBanner('Thiếu mô tả đề bài', 'Vui lòng nhập Giới hạn / Mô tả Input đề bài trước khi sinh script.');
+          inputProblemDesc.focus();
           return;
         }
         hideErrorBanner();
@@ -742,7 +927,7 @@ int main() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              api_key: apiKey,
+              api_key: customKey,
               problem_description: desc,
               n_min: Number(inputNMin.value || 1),
               n_max: Number(inputNMax.value || 20),
@@ -778,7 +963,7 @@ int main() {
           fontSize: 13,
           fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
           scrollBeyondLastLine: false,
-          padding: { top: 10, bottom: 10 },
+          padding: { top: 12, bottom: 12 },
           lineNumbersMinChars: 3,
           renderLineHighlight: 'line',
           tabSize: 4,
@@ -817,6 +1002,7 @@ int main() {
         });
       });
 
+      // One-click beginner-friendly sample loader
       btnLoadSample.addEventListener('click', () => {
         if (state.bruteEditor && state.solEditor) {
           state.bruteEditor.setValue(SAMPLE_BRUTE);
@@ -826,9 +1012,27 @@ int main() {
           syncEditorLanguage(state.bruteEditor, selectBruteLang, badgeBruteLang);
           syncEditorLanguage(state.solEditor, selectSolLang, badgeSolLang);
         }
+        setGeneratorMode('rule');
+        selectDataType.value = 'array';
+        ruleFormatHint.textContent = FORMAT_HINTS.array;
+        inputNumTests.value = '50';
+        inputTimeLimit.value = '1000';
+        inputNMin.value = '1';
+        inputNMax.value = '20';
+        inputValMin.value = '-100';
+        inputValMax.value = '100';
+        inputProblemDesc.value = '1 <= N <= 20, mảng N số nguyên từ -100 đến 100';
+        cardTimeSub.textContent = 'Giới hạn 1000 ms';
+        btnLoadSampleLabel.textContent = 'Đã nạp mẫu!';
+        setTimeout(() => { btnLoadSampleLabel.textContent = 'Nạp ví dụ mẫu'; }, 1400);
       });
 
-      // UI helpers for stats, banners, table
+      inputTimeLimit.addEventListener('input', () => {
+        const ms = Number(inputTimeLimit.value || 1000);
+        cardTimeSub.textContent = `Giới hạn ${ms} ms`;
+      });
+
+      // Stats & Table rendering
       function showErrorBanner(title, body) {
         errorBannerTitle.textContent = title;
         errorBannerBody.textContent = body;
@@ -841,12 +1045,39 @@ int main() {
       }
 
       function updateStats() {
-        statPassed.textContent = `${state.passed} / ${state.total}`;
-        statFailed.textContent = String(state.failed);
-        statFailed.className = state.failed > 0
-          ? 'text-base font-semibold mono tracking-tight text-rose-600 dark:text-rose-400'
-          : 'text-base font-semibold mono tracking-tight text-neutral-500';
-        statMaxTime.textContent = `${state.maxTime} ms`;
+        const finished = state.passed + state.failed;
+        if (state.total === 0) {
+          cardPassRate.textContent = '—';
+          cardPassRate.className = 'text-2xl font-semibold mono tracking-tight';
+          cardPassSub.textContent = '0 / 0 test';
+          cardFailCount.textContent = '0';
+          cardFailCount.className = 'text-2xl font-semibold mono tracking-tight text-neutral-400';
+          cardFailSub.textContent = 'Chưa chạy';
+          cardMaxTime.textContent = '0 ms';
+          return;
+        }
+
+        const pct = finished > 0 ? Math.round((state.passed / finished) * 100) : 0;
+        cardPassRate.textContent = finished > 0 ? `${pct}%` : '0%';
+        cardPassRate.className = finished > 0 && state.failed === 0
+          ? 'text-2xl font-semibold mono tracking-tight text-emerald-600 dark:text-emerald-400'
+          : 'text-2xl font-semibold mono tracking-tight';
+        cardPassSub.textContent = `${state.passed} / ${state.total} test đạt`;
+
+        cardFailCount.textContent = String(state.failed);
+        if (state.failed > 0) {
+          cardFailCount.className = 'text-2xl font-semibold mono tracking-tight text-rose-600 dark:text-rose-400';
+          cardFailSub.textContent = 'Bấm vào dòng lỗi để so sánh';
+        } else if (finished > 0 && !state.isRunning) {
+          cardFailCount.className = 'text-2xl font-semibold mono tracking-tight text-emerald-600 dark:text-emerald-400';
+          cardFailSub.textContent = 'Tất cả test đều đạt';
+        } else {
+          cardFailCount.className = 'text-2xl font-semibold mono tracking-tight text-neutral-500';
+          cardFailSub.textContent = state.isRunning ? 'Đang kiểm tra...' : 'Chưa phát hiện lỗi';
+        }
+
+        cardMaxTime.textContent = `${state.maxTime} ms`;
+        cardTimeSub.textContent = `Giới hạn ${Number(inputTimeLimit.value || 1000)} ms`;
       }
 
       function escapeHtml(str) {
@@ -866,8 +1097,8 @@ int main() {
         if (rows.length === 0) {
           const msg = state.results.length === 0
             ? 'Đang chờ kết quả...'
-            : 'Không có testcase lỗi nào.';
-          resultsTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-neutral-400 dark:text-neutral-500">${msg}</td></tr>`;
+            : 'Không có test lỗi nào.';
+          resultsTbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-neutral-400 dark:text-neutral-500">${msg}</td></tr>`;
           return;
         }
 
@@ -875,25 +1106,25 @@ int main() {
           const badgeClass = STATUS_STYLES[r.status] || STATUS_STYLES.RTE;
           const isFailed = r.status !== 'AC';
           const rowHover = isFailed
-            ? 'cursor-pointer hover:bg-rose-50/40 dark:hover:bg-rose-950/20'
+            ? 'cursor-pointer hover:bg-rose-50/50 dark:hover:bg-rose-950/20'
             : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/40';
           const actionBtn = isFailed
-            ? `<button type="button" data-test-id="${r.test_id}" class="btn-inspect h-6 px-2.5 text-[11px] font-medium rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">Xem &amp; Copy Input lỗi</button>`
+            ? `<button type="button" data-test-id="${r.test_id}" class="btn-inspect h-6 px-2.5 text-[11px] font-medium rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">So sánh 3 cột</button>`
             : '<span class="text-neutral-400 dark:text-neutral-600">—</span>';
 
           return `
             <tr class="${rowHover} transition-colors" ${isFailed ? `data-row-test-id="${r.test_id}"` : ''}>
-              <td class="py-2 px-4 mono font-medium">#${r.test_id}</td>
-              <td class="py-2 px-4">
-                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded border mono ${badgeClass}">
+              <td class="py-2.5 px-4 mono font-medium">#${r.test_id}</td>
+              <td class="py-2.5 px-4">
+                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border mono ${badgeClass}">
                   ${escapeHtml(r.status)}
                 </span>
               </td>
-              <td class="py-2 px-4 mono text-neutral-600 dark:text-neutral-300">${r.time_ms} ms</td>
-              <td class="py-2 px-4 text-neutral-600 dark:text-neutral-300 max-w-md truncate" title="${escapeHtml(r.error_detail || '')}">
-                ${r.error_detail ? escapeHtml(r.error_detail) : '<span class="text-neutral-400 dark:text-neutral-600">—</span>'}
+              <td class="py-2.5 px-4 mono text-neutral-600 dark:text-neutral-300">${r.time_ms} ms</td>
+              <td class="py-2.5 px-4 text-neutral-600 dark:text-neutral-300 max-w-md truncate" title="${escapeHtml(r.error_detail || '')}">
+                ${r.error_detail ? escapeHtml(r.error_detail) : '<span class="text-neutral-400 dark:text-neutral-600">Khớp hoàn toàn</span>'}
               </td>
-              <td class="py-2 px-4 text-right">${actionBtn}</td>
+              <td class="py-2.5 px-4 text-right">${actionBtn}</td>
             </tr>
           `;
         }).join('');
@@ -901,14 +1132,14 @@ int main() {
 
       chkOnlyFailed.addEventListener('change', renderResultsTable);
 
-      // Modal inspection
+      // 3-Column Diff Modal
       function openDiffModal(testId) {
         const item = state.results.find((r) => r.test_id === Number(testId));
         if (!item) return;
 
         modalTestTitle.textContent = `Test #${item.test_id}`;
         modalStatusBadge.textContent = item.status;
-        modalStatusBadge.className = `px-2 py-0.5 text-[11px] font-semibold rounded border mono ${STATUS_STYLES[item.status] || STATUS_STYLES.RTE}`;
+        modalStatusBadge.className = `px-2 py-0.5 text-[11px] font-semibold rounded-md border mono ${STATUS_STYLES[item.status] || STATUS_STYLES.RTE}`;
         modalTimeBadge.textContent = `${item.time_ms} ms`;
 
         if (item.error_detail) {
@@ -946,8 +1177,9 @@ int main() {
         if (e.target === diffModal) closeDiffModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !diffModal.classList.contains('hidden')) {
-          closeDiffModal();
+        if (e.key === 'Escape') {
+          if (!diffModal.classList.contains('hidden')) closeDiffModal();
+          if (!settingsModal.classList.contains('hidden')) closeSettingsModal();
         }
       });
 
@@ -970,7 +1202,7 @@ int main() {
       function setRunningState(running) {
         state.isRunning = running;
         btnRun.disabled = running;
-        btnRunLabel.textContent = running ? 'Đang chạy...' : 'Chạy Stress Test';
+        btnRunLabel.textContent = running ? 'Đang chạy...' : 'Chạy kiểm tra';
         btnStop.classList.toggle('hidden', !running);
       }
 
@@ -986,6 +1218,7 @@ int main() {
 
         const numTests = Math.max(1, Math.min(2000, Number(inputNumTests.value || 50)));
         const timeLimitMs = Math.max(50, Math.min(30000, Number(inputTimeLimit.value || 1000)));
+        const customKey = getCustomApiKey();
 
         hideErrorBanner();
         state.results = [];
@@ -993,8 +1226,9 @@ int main() {
         state.failed = 0;
         state.total = numTests;
         state.maxTime = 0;
+        setRunningState(true);
         updateStats();
-        resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-neutral-400 dark:text-neutral-500">Đang biên dịch và chạy test...</td></tr>';
+        resultsTbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-neutral-400 dark:text-neutral-500">Đang biên dịch và chạy test...</td></tr>';
         runStatusText.textContent = 'Đang khởi chạy...';
 
         const payload = {
@@ -1011,14 +1245,13 @@ int main() {
           val_min: Number(inputValMin.value || -100),
           val_max: Number(inputValMax.value || 100),
           problem_description: inputProblemDesc.value,
-          api_key: state.generatorMode === 'ai' ? inputApiKey.value : '',
+          api_key: state.generatorMode === 'ai' ? customKey : '',
           ai_script: state.generatorMode === 'ai' && textareaAiScript.value.trim()
             ? textareaAiScript.value
             : null,
         };
 
         state.abortController = new AbortController();
-        setRunningState(true);
 
         try {
           const resp = await fetch('/api/stress-test/stream', {
@@ -1060,12 +1293,13 @@ int main() {
             showErrorBanner('Lỗi thực thi', err.message);
             runStatusText.textContent = 'Gặp lỗi.';
             if (state.results.length === 0) {
-              resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-neutral-400">Đã dừng do lỗi.</td></tr>';
+              resultsTbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-neutral-400">Đã dừng do lỗi.</td></tr>';
             }
           }
         } finally {
           setRunningState(false);
           state.abortController = null;
+          updateStats();
         }
       });
 
@@ -1080,14 +1314,14 @@ int main() {
           updateStats();
         } else if (ev.type === 'compile_error') {
           const langLabel = ev.language === 'cpp' ? 'C++20' : ev.language === 'python' ? 'Python 3' : ev.language;
-          showErrorBanner(`Compile Error — File ${ev.failed_file} (${langLabel})`, ev.error);
+          showErrorBanner(`Compile Error — ${ev.failed_file} (${langLabel})`, ev.error);
           runStatusText.textContent = `Lỗi biên dịch ở ${ev.failed_file}.`;
-          resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-500">Dừng do lỗi biên dịch.</td></tr>';
+          resultsTbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-rose-500">Dừng do lỗi biên dịch.</td></tr>';
         } else if (ev.type === 'generator_error') {
-          showErrorBanner('Generator Error', ev.error);
+          showErrorBanner('Lỗi sinh test', ev.error);
           runStatusText.textContent = 'Lỗi sinh testcase.';
           if (state.results.length === 0) {
-            resultsTbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-500">Dừng do lỗi bộ sinh test.</td></tr>';
+            resultsTbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-rose-500">Dừng do lỗi bộ sinh test.</td></tr>';
           }
         } else if (ev.type === 'test_result') {
           state.results.push(ev);
@@ -1102,6 +1336,7 @@ int main() {
           state.failed = ev.failed;
           state.total = ev.total;
           state.maxTime = ev.max_time_ms;
+          setRunningState(false);
           updateStats();
           runStatusText.textContent = ev.failed === 0
             ? `Hoàn tất: ${ev.passed}/${ev.total} AC`

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Literal
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,12 +16,14 @@ from app.generator import (
     DEFAULT_GEMINI_MODEL,
     DataType,
     generate_ai_test_script,
+    has_env_api_key,
     validate_bounds,
 )
 from app.runner import LanguageInput, detect_language, iter_stress_test
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
+load_dotenv(dotenv_path=BASE_DIR / ".env", override=False)
 
 app = FastAPI(title="CP Stress-Tester", version="1.0.0")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -31,7 +34,7 @@ class DetectLangRequest(BaseModel):
 
 
 class GenerateScriptRequest(BaseModel):
-    api_key: str
+    api_key: str = ""
     problem_description: str
     n_min: int = 1
     n_max: int = 20
@@ -89,6 +92,15 @@ def serve_index() -> FileResponse:
 def health() -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "ok"}
+
+
+@app.get("/api/ai-status")
+def ai_status() -> dict[str, str | bool]:
+    """Return whether backend .env has GEMINI_API_KEY configured (never exposing the key)."""
+    return {
+        "ai_ready": has_env_api_key(),
+        "model": DEFAULT_GEMINI_MODEL,
+    }
 
 
 @app.post("/api/detect-language")
