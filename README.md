@@ -1,53 +1,60 @@
 # CP Stress-Tester
 
-Ứng dụng Web chạy local hỗ trợ kiểm thử (stress-test) lời giải Lập trình thi đấu (Competitive Programming) bằng cách đối chiếu kết quả giữa **Code Brute Force** (code trâu) và **Code Solution** (code cần kiểm tra).
+Công cụ sinh test và đối chiếu kết quả tự động cho lập trình thi đấu (C++), giúp so sánh trực tiếp giữa code vét cạn (Brute Force) và code tối ưu (Solution) để tìm testcase gây lỗi WA, TLE hoặc RTE.
 
 ## Tính năng chính
 
-- **Giao diện tối giản (Vercel / Linear style):** Hỗ trợ Dark/Light mode, tích hợp **Monaco Editor** cho cả 2 khung code.
-- **Tự động nhận diện ngôn ngữ:** Hỗ trợ **C++20** (`g++ -O2 -std=c++20`) và **Python 3** (`py_compile`), hiển thị badge và cho phép chọn thủ công.
-- **2 chế độ sinh test:**
-  - **Rule-based (không cần API):** Mảng 1 chiều, Ma trận 2D, Chuỗi ký tự, Cây, Đồ thị với tuỳ chỉnh `N_min`, `N_max`, `Val_min`, `Val_max`.
-  - **AI Generator (tuỳ chọn):** Sử dụng Gemini API Key (lưu an toàn tại `localStorage` của trình duyệt) để sinh script Python tạo test bám sát mô tả & ràng buộc đề bài.
-- **Thực thi an toàn & chính xác:**
-  - Kiểm tra biên dịch/cú pháp trước khi chạy, báo rõ **Compile Error** kèm nguyên văn log lỗi.
-  - Chạy từng test trong thư mục tạm (`tempfile`), đo thời gian thực thi (ms), tự động ngắt khi vượt Time Limit (**TLE**), bắt lỗi runtime (**RTE**), so sánh output bỏ qua khoảng trắng thừa cuối dòng (**AC** / **WA**).
-- **Phân tích lỗi trực quan:** Popup so sánh 3 cột cạnh nhau (**Input gây lỗi** | **Expected (Brute Force)** | **Actual (Solution)**) kèm nút copy nhanh.
+- **Trình soạn thảo code:** Tích hợp Monaco Editor hỗ trợ C++, giao diện sáng/tối gọn gàng, có sẵn nút nạp ví dụ mẫu và cửa sổ đối chiếu 3 cột (`Input` | `Output chuẩn` | `Output của bạn`) cho từng testcase lỗi.
+- **Hai chế độ sinh test:**
+  - **AI Generator (`gemini-3.8-flash`):** Tự động viết script sinh test sát với ràng buộc và trường hợp biên từ mô tả đề bài.
+  - **Rule-based (Offline):** Sinh test trực tiếp trên máy cho mảng, ma trận, chuỗi, cây và đồ thị mà không cần mạng hay API Key.
+- **Quản lý API Key linh hoạt:** Tự động đọc `GEMINI_API_KEY` từ tệp `.env` hoặc nhập trực tiếp trên giao diện.
 
-## Cài đặt & Chạy
+## Cài đặt và sử dụng
+
+### Yêu cầu trước khi chạy
+Máy tính cần cài sẵn trình biên dịch C++ (`g++`) và đã thêm vào biến môi trường `PATH`:
+- **Windows:** Cài qua MinGW-w64 hoặc MSYS2.
+- **Linux:** Cài gói `gcc` / `g++` qua trình quản lý gói của hệ thống.
+
+### Tải ứng dụng
+Truy cập trang **[Releases](https://github.com/Tabbythecoder/CP-STRESS-TESTER/releases)** và tải tệp cài đặt tương ứng:
+
+- **Windows:** Tải `CP-Stress-Tester-Windows.exe` và mở trực tiếp để sử dụng.
+- **Linux:** Tải `CP-Stress-Tester-Linux`, cấp quyền thực thi và chạy:
+  ```bash
+  chmod +x CP-Stress-Tester-Linux
+  ./CP-Stress-Tester-Linux
+  ```
+
+Ứng dụng sẽ tự động mở giao diện làm việc trên trình duyệt mặc định.
+
+## Chạy từ mã nguồn
+
+Dành cho việc chỉnh sửa hoặc phát triển thêm:
 
 ```bash
-# 1. Tạo và kích hoạt môi trường ảo
-python3 -m venv .venv
-source .venv/bin/activate
+git clone [https://github.com/Tabbythecoder/CP-STRESS-TESTER.git](https://github.com/Tabbythecoder/CP-STRESS-TESTER.git)
+cd CP-STRESS-TESTER
 
-# 2. Cài đặt thư viện
+python -m venv .venv
+source .venv/bin/activate        # Trên Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. Khởi động server (mặc định http://127.0.0.1:8000)
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+# Tùy chọn: lưu sẵn API Key để không phải nhập lại trên giao diện
+echo 'GEMINI_API_KEY="YOUR_API_KEY"' > .env
+
+python app/main.py
 ```
 
-Sau khi chạy lệnh trên, mở trình duyệt tại `http://127.0.0.1:8000`.
-
-## Yêu cầu hệ thống
-
-- Python 3.10+
-- `g++` (hỗ trợ `-std=c++20`) để biên dịch và chạy code C++.
-
-## Cấu trúc thư mục
+## Cấu trúc dự án
 
 ```text
-cp-stress-tester/
+├── .github/workflows/release.yml   # Tự động đóng gói bản phát hành Windows & Linux
 ├── app/
-│   ├── __init__.py
-│   ├── main.py         # FastAPI app & API routes + serve static frontend
-│   ├── runner.py       # Nhận diện ngôn ngữ, biên dịch, chạy & chấm testcase
-│   └── generator.py    # Sinh test Rule-based & AI Generator (Gemini API)
-├── static/
-│   └── index.html      # Giao diện Web (Tailwind CSS + Monaco Editor)
-├── requirements.txt
-├── .gitignore
-├── GEMINI.md
-└── README.md
+│   ├── main.py                     # Khởi chạy ứng dụng và điều phối API
+│   ├── generator.py                # Sinh test bằng Gemini AI và Rule-based
+│   └── runner.py                   # Biên dịch g++ và đối chiếu kết quả
+├── static/index.html               # Giao diện người dùng
+└── requirements.txt                # Thư viện Python cần thiết
 ```
